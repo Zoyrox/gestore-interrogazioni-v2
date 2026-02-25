@@ -1,0 +1,40 @@
+# ============================================
+# GESTORE INTERROGAZIONI SCOLASTICHE
+# Configurazione Render.com (Backend Unificato)
+# ============================================
+
+services:
+  # Database PostgreSQL
+  - type: pserv
+    name: gestore-interrogazioni-db
+    runtime: docker
+    plan: free
+    env: postgres
+    disk:
+      name: data
+      mountPath: /var/lib/postgresql/data
+      sizeGB: 1
+
+  # Backend Unificato (Node.js + Frontend)
+  - type: web
+    name: gestore-interrogazioni
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gestore-interrogazioni-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Login Tester - Puoi rimuoverlo impostando TESTER_ENABLED=false
+      - key: TESTER_ENABLED
+        value: true
+      - key: TESTER_USERNAME
+        value: tester
+      - key: TESTER_PASSWORD
+        value: tester123
